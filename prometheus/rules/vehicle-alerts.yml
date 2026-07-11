@@ -1,0 +1,29 @@
+groups:
+  - name: vehicle-alerts
+    rules:
+      - alert: VehicleOffline
+        expr: time() - vehicle_last_seen_timestamp_seconds > 30
+        for: 10s
+        labels:
+          severity: critical
+        annotations:
+          summary: 'ТС {{ $labels.vehicle_id }} не выходит на связь'
+          description: 'Телеметрия не поступает более пяти минут'
+
+      - alert: VehicleCpuTemperatureHigh
+        expr: vehicle_cpu_temperature_celsius > 75
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: 'Перегрев ТС {{ $labels.vehicle_id }}'
+          description: 'Температура CPU выше 75 градусов'
+
+      - alert: VehicleRtkUnavailable
+        expr: vehicle_rtk_status{status="none"} == 1
+        for: 30s
+        labels:
+          severity: warning
+        annotations:
+          summary: 'RTK недоступен для ТС {{ $labels.vehicle_id }}'
+          description: 'RTK имеет статус none более 30 секунд'
